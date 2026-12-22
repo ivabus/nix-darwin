@@ -17,13 +17,15 @@ in
     localHostName = "effundam-x";
   };
 
-  homebrew.brews = [ "chromium" ];
+  homebrew.casks = [ "ungoogled-chromium" ];
   my.roles.devel.enable = false;
   environment.systemPackages = with pkgs; [
     aria2
     fastfetch
     imagemagick
 
+    rclone
+    go
     bento4
     n-m3u8dl-re
     ffmpeg
@@ -31,15 +33,10 @@ in
 
     uv
     (pkgs.callPackage ../../pkgs/yt-dlp-rolling.nix { })
-
-    #gallery-dl
-    #streamlink
-    yggdrasil
-
   ];
-  nixpkgs.config.allowUnsupportedSystem = true;
 
-  system.configurationRevision = null;
+  # Required for flaresolverr (marked linux-only in nixpkgs)
+  nixpkgs.config.allowUnsupportedSystem = true;
 
   system.stateVersion = 6;
 

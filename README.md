@@ -8,7 +8,7 @@ No plans on integrating home-manager for now.
 
 ### "Nightly" updates
 
-Every night, at 00:00 GMT+3 I'm updating flake.lock and prebuilding all dependencies for both machines and prepopulating my selfhosted binary cache with them.
+Every night, at 03:00 GMT+3 I'm updating flake.lock and prebuilding all dependencies for both machines and prepopulating my selfhosted binary cache with them.
 
 By doing that I'm solving two problems at once:
 - slow rebuilds on big nixpkgs overlays
@@ -20,7 +20,7 @@ Simple [git-crypt](https://github.com/AGWA/git-crypt) setup. Don't care about pl
 
 ### Packages
 
-- `pkgs/erai-proxy.nix` - small flask webserver with one endpoint to proxy erai-raws.info through `flareserverr`
+- `pkgs/erai-proxy.nix` - small Deno/TypeScript webserver with one endpoint to proxy erai-raws.info through `flaresolverr`
 - `pkgs/yt-dlp-rolling.nix` - anti-nix yt-dlp setup to always have the latest version
 
 ### Services
@@ -29,6 +29,7 @@ All services are configured for launchd only for now (If I ever consider expandi
 
 - `services/caddy.nix` - Caddy config and service generator
 - `services/erai-proxy.nix` - erai-proxy typed config and service generator
+- `services/yggdrasil.nix` - Yggdrasil config and service generator
 
 ### Hosts configured
 

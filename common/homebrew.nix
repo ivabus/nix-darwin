@@ -2,7 +2,9 @@
   ...
 }:
 {
-  # Installing homebrew
+  # Installing and enabling Homebrew integration
+  homebrew.enable = true;
+
   nix-homebrew = {
     enable = true;
 

@@ -11,6 +11,7 @@ in
   imports = [ my.modules ];
 
   my.roles.devel.enable = true;
+  my.russianTrustedCA.enable = true;
 
   networking = {
     computerName = "Celerrime on X";
@@ -42,7 +43,6 @@ in
     nil
     cmake
     nixd
-    # cargo
     aria2
     fastfetch
     imagemagick
@@ -63,8 +63,6 @@ in
     bun
 
     (pkgs.callPackage ../../pkgs/yt-dlp-rolling.nix { })
-
-    yggdrasil
   ];
 
   services.yggdrasil = {
@@ -84,8 +82,6 @@ in
   };
 
   documentation.enable = false;
-
-  system.configurationRevision = null;
 
   system.stateVersion = 6;
 

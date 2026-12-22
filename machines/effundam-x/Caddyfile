@@ -1,15 +1,49 @@
 {
 	auto_https off
+	servers {
+		# Preserve HTTPS and client IP from the TLS-terminating proxy.
+		trusted_proxies static 192.168.1.89/32
+	}
+}
+
+http://ivabus.dev {
+	encode
+	reverse_proxy http://127.0.0.1:1999
+}
+
+http://vpn.ivabus.dev {
+	encode
+	reverse_proxy * http://127.0.0.1:3000
+}
+
+http://sub.vpn.ivabus.dev {
+	encode
+	reverse_proxy * http://127.0.0.1:3010
+}
+
+http://:40404 {
+    reverse_proxy http://127.0.0.1:8787
+}
+
+http://:44344 {
+    reverse_proxy http://10.100.0.244:80
 }
 
 http://storage.private.ivabus.dev, http://хранилка.приват.маромаромаро.рф {
-	#root /Volumes/ZRAID/Media/Movies
 	root /Users/ivabus/storage.private.ivabus.dev
 	file_server browse
 	basic_auth {
-		user $2a$14$I1SMEei5PAlaDDhUN0QXZO7p1X8/lWF5.IAGbMR7vH6puZtPCQW0a
-		ivabus $2a$14$ZE3erxL5j5n6y01Mkajru.lvAMzsa4f1npLuR297mak6xfVkGi1g6
+@STORAGE_PRIVATE_BASIC_AUTH@
 	}
+}
+
+http://cctv.ivabus.dev, http://:44544 {
+    root /Users/ivabus/camera
+    file_server
+}
+
+http://лаб4.маромаромаро.рф {
+    reverse_proxy http://127.0.0.1:8080
 }
 
 http://music.ivabus.dev {
@@ -17,7 +51,10 @@ http://music.ivabus.dev {
 }
 
 http://trans.ivabus.dev, http://трансмишн.маромаромаро.рф {
-	reverse_proxy http://127.0.0.1:59091
+	reverse_proxy http://127.0.0.1:9091 {
+		header_down -Content-Security-Policy
+		header_down -X-Frame-Options
+	}
 }
 
 http://:59091 {
@@ -46,20 +83,19 @@ http://video.ivabus.dev {
 }
 
 http://git.ivabus.dev {
-	reverse_proxy https://openrouter.ai {
-		header_up -Host
-	}
+	reverse_proxy https://openrouter.ai
 }
 
 http://:99 {
-	#root /Volumes/ZRAID/Media/Movies
 	root /Users/ivabus/storage.private.ivabus.dev
 	file_server browse
 }
 
 http://storage.ivabus.dev, http://хранилка.маромаромаро.рф {
-	#//reverse_proxy unix///Users/ivabus/party.sock
 	root /Users/ivabus/storage.ivabus.dev
 	file_server
 }
 
+http://провизионинг.маромаромаро.рф {
+	reverse_proxy http://127.0.0.1:13337
+}

@@ -1,6 +1,13 @@
-{ pkgs, config, ... }:
+{
+  pkgs,
+  config,
+  lib,
+  ...
+}:
 
 let
+  cfg = config.my.russianTrustedCA;
+
   # Maybe I should rebase them to my own trusted location one day
   root_ca = pkgs.fetchurl {
     url = "https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt";
@@ -12,41 +19,41 @@ let
   };
 in
 {
+  options.my.russianTrustedCA.enable =
+    lib.mkEnableOption "Install Russian Trusted Root and Sub CA certificates";
 
-  system.activationScripts.postActivation.text =
-    if config.networking.hostName != "effundam-x" then
-      ''
-        if ! /usr/bin/security verify-cert \
+  config = lib.mkIf cfg.enable {
+    system.activationScripts.postActivation.text = ''
+      if ! /usr/bin/security verify-cert \
+        -k /Library/Keychains/System.keychain \
+        -c ${root_ca} >/dev/null 2>&1
+      then
+        echo "Installing Russian Trusted Root CA..."
+
+        /usr/bin/security add-trusted-cert \
+          -d \
+          -r trustRoot \
           -k /Library/Keychains/System.keychain \
-          -c ${root_ca} >/dev/null 2>&1
-        then
-          echo "Installing trusted root CA..."
+          ${root_ca}
+      fi
 
-          /usr/bin/security add-trusted-cert \
-            -d \
-            -r trustRoot \
-            -k /Library/Keychains/System.keychain \
-            ${root_ca}
-        fi
+      if ! /usr/bin/security verify-cert \
+        -k /Library/Keychains/System.keychain \
+        -c ${sub_ca} >/dev/null 2>&1
+      then
+        echo "Installing Russian Trusted Sub CA..."
 
-        if ! /usr/bin/security verify-cert \
+        /usr/bin/security add-trusted-cert \
+          -d \
+          -r unspecified \
           -k /Library/Keychains/System.keychain \
-          -c ${sub_ca} >/dev/null 2>&1
-        then
-          echo "Installing trusted root CA..."
+          ${sub_ca}
+      fi
+    '';
 
-          /usr/bin/security add-trusted-cert \
-            -d \
-            -r trustRoot \
-            -k /Library/Keychains/System.keychain \
-            ${sub_ca}
-        fi
-      ''
-    else
-      "";
-
-  # security.pki.certificateFiles = [
-  # "${root_ca}"
-  # "${sub_ca}"
-  # ];
+    # security.pki.certificateFiles = [
+    # "${root_ca}"
+    # "${sub_ca}"
+    # ];
+  };
 }

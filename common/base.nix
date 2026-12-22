@@ -1,19 +1,32 @@
-{ pkgs, secrets, ... }:
+{
+  pkgs,
+  lib,
+  secrets,
+  ...
+}:
 let
   my = import ../.;
 in
 {
   _module.args = {
-    secrets = my.secrets { };
+    secrets = my.secrets { inherit lib; };
     helpers = my.helpers;
   };
 
   nix = {
-    extraOptions = ''
-      experimental-features = nix-command flakes pipe-operators
-    '';
+    optimise.automatic = true;
+    gc = {
+      automatic = true;
+      options = "--delete-older-than 30d";
+    };
+
     settings = {
-      auto-optimise-store = true;
+      experimental-features = [
+        "nix-command"
+        "flakes"
+        "pipe-operators"
+      ];
+      auto-optimise-store = false;
       sandbox = "relaxed";
 
       extra-substituters = [
@@ -32,7 +45,6 @@ in
       '';
 
       trusted-users = [
-        "root"
         "ivabus"
       ];
       allowed-users = [
@@ -52,8 +64,7 @@ in
     git
     git-crypt
     neovim
-    python314
-    python314Packages.certifi
+    (python314.withPackages (ps: [ ps.certifi ]))
     coreutils
   ];
 }

@@ -6,20 +6,6 @@
 }:
 
 let
-  # query_from_attr =
-  #   attr:
-  #   "?${
-  #     builtins.concatStringsSep "&" (
-  #       lib.mapAttrsToList (
-  #         key: value:
-  #         if builtins.typeOf value == "list" then
-  #           builtins.concatStringsSep "&" (map (x: "${key}[]=${x}") value)
-  #         else
-  #           "${key}=${value}"
-  #       ) (lib.filterAttrs (k: v: v != null) attr)
-  #     )
-  #   }";
-
   query_from_attr =
     attr:
     let
@@ -74,7 +60,7 @@ in
             ];
           };
           subtitles = lib.mkOption {
-            description = "List of languages to request subitiles of";
+            description = "List of languages to request subtitles of";
             default = [ ];
             type = listOf (enum [
               "us"
@@ -139,12 +125,16 @@ in
       "erai-proxy" = {
         command = "${pkgs.callPackage ../pkgs/erai-proxy.nix { }}/bin/erai-proxy";
         serviceConfig = {
+          UserName = "ivabus";
+          GroupName = "staff";
           KeepAlive = true;
           RunAtLoad = true;
-          StandardOutPath = "/tmp/erai-proxy.out.log";
-          StandardErrorPath = "/tmp/erai-proxy.err.log";
+          ThrottleInterval = 10;
+          StandardOutPath = "/Users/ivabus/Library/Logs/erai-proxy.out.log";
+          StandardErrorPath = "/Users/ivabus/Library/Logs/erai-proxy.err.log";
         };
         environment = {
+          HOME = "/Users/ivabus";
           FS_URL = "${cfg.flaresolverr_url}";
           TARGET_URL = "${cfg.erai.base_url}${
             query_from_attr {

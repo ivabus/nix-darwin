@@ -12,15 +12,19 @@ let
     pkgs.writeTextFile {
       name = "Caddyfile";
       text = parts |> builtins.filter (x: x != "") |> builtins.concatStringsSep "\n";
+      checkPhase = ''
+        HOME="$TMPDIR" XDG_CONFIG_HOME="$TMPDIR" XDG_DATA_HOME="$TMPDIR" \
+          ${pkgs.caddy}/bin/caddy validate --config "$target" --adapter caddyfile
+      '';
     };
 in
 {
   options.services.caddy-darwin = {
     enable = lib.mkEnableOption "Enable caddy webserver";
     raw_parts = lib.mkOption {
-      default = { };
+      default = [ ];
       type = lib.types.listOf lib.types.str;
-      description = "Raw definitions of parts of caddy config. Will be concatinated with `\\n`";
+      description = "Raw definitions of parts of caddy config. Will be concatenated with `\\n`";
     };
   };
 
@@ -31,8 +35,8 @@ in
         serviceConfig = {
           KeepAlive = true;
           RunAtLoad = true;
-          StandardOutPath = "/tmp/caddy-darwin.out.log";
-          StandardErrorPath = "/tmp/caddy-darwin.err.log";
+          StandardOutPath = "/var/log/caddy-darwin.out.log";
+          StandardErrorPath = "/var/log/caddy-darwin.err.log";
         };
       };
     };
